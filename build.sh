@@ -29,7 +29,8 @@ int main(int argc, char **argv) {
   if (fread(buf, 1, n, f) != (size_t)n) { fclose(f); return 1; }
   fclose(f);
   plist_t p = NULL;
-  plist_from_memory(buf, (uint32_t)n, &p);
+  plist_format_t fmt = PLIST_FORMAT_XML;
+  plist_from_memory(buf, (uint32_t)n, &p, &fmt);
   free(buf);
   if (!p) return 1;
   FILE *o = out ? fopen(out, "wb") : stdout;
