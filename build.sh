@@ -48,6 +48,8 @@ mkdir -p /out
 cp /src/shairport-sync/shairport-sync /out/
 cp /src/nqptp/nqptp /out/
 : > /tmp/libs.txt
+export LD_LIBRARY_PATH=/opt/ff/lib
+cp -n /opt/ff/lib/*.so* /out/ 2>/dev/null || true
 for b in /out/shairport-sync /out/nqptp; do
   ldd "$b" | awk '{print $3}' | grep '^/' >> /tmp/libs.txt || true
 done
