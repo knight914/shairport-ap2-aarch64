@@ -6,7 +6,6 @@ on:
 
 jobs:
   build:
-    # native arm64 runner (free for public repos)
     runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
@@ -14,16 +13,13 @@ jobs:
       - name: Build inside alpine (musl, aarch64)
         run: |
           mkdir -p out
-          docker run --rm \
-            -v "$PWD":/work -v "$PWD/out":/out -w /work \
-            alpine:3.21 sh ./build.sh
+          docker run --rm -v "$PWD":/work -v "$PWD/out":/out -w /work alpine:3.21 sh ./build.sh
 
       - name: Package
         run: |
-          ls -l out/bin out/lib | head -40
           du -sh out
-          tar czf shairport-ap2-aarch64.tar.gz -C out bin lib
-          ls -l shairport-ap2-aarch64.tar.gz
+          ls -l out | head -40
+          tar czf shairport-ap2-aarch64.tar.gz -C out .
 
       - uses: actions/upload-artifact@v4
         with:
