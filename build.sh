@@ -8,8 +8,43 @@ apk add --no-cache build-base autoconf automake libtool pkgconf git xxd vim \
   libplist-dev libconfig-dev soxr-dev openssl-dev alsa-lib-dev popt-dev zlib-dev \
   libsodium-dev libgcrypt-dev util-linux-dev linux-headers nasm yasm patchelf
 
-# shairport's configure only *checks* for plistutil; Alpine has no such package.
-printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/plistutil && chmod +x /usr/local/bin/plistutil
+# Alpine has no plistutil package; the codegen script pipes "plistutil -i x.xml"
+# through xxd -i, so this shim must really emit a binary plist.
+cat > /tmp/plistutil.c <<'EOF'
+#include <plist/plist.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+int main(int argc, char **argv) {
+  const char *in = NULL, *out = NULL;
+  for (int i = 1; i < argc; i++) {
+    if (!strcmp(argv[i], "-i") && i + 1 < argc) in = argv[++i];
+    else if (!strcmp(argv[i], "-o") && i + 1 < argc) out = argv[++i];
+  }
+  if (!in) return 1;
+  FILE *f = fopen(in, "rb");
+  if (!f) return 1;
+  fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
+  char *buf = malloc(n);
+  if (fread(buf, 1, n, f) != (size_t)n) { fclose(f); return 1; }
+  fclose(f);
+  plist_t p = NULL;
+  plist_from_memory(buf, (uint32_t)n, &p);
+  free(buf);
+  if (!p) return 1;
+  FILE *o = out ? fopen(out, "wb") : stdout;
+  if (!o) return 1;
+  plist_write_to_stream(p, o, PLIST_FORMAT_BINARY, PLIST_OPT_NONE);
+  if (out) fclose(o);
+  plist_free(p);
+  return 0;
+}
+EOF
+cc -O2 -o /usr/local/bin/plistutil /tmp/plistutil.c -lplist-2.0
+/usr/local/bin/plistutil -h >/dev/null 2>&1 || true
+echo "--- plistutil sanity"
+printf '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>a</key><string>b</string></dict></plist>' > /tmp/t.plist
+/usr/local/bin/plistutil -i /tmp/t.plist | head -c 8 | xxd
 
 echo "=== minimal ffmpeg (aac/alac only)"
 cd /src/ffmpeg 2>/dev/null || { mkdir -p /src; cd /src; git clone --depth 1 -b n6.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg; cd ffmpeg; }
