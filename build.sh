@@ -26,7 +26,7 @@ make install >/dev/null
 echo "=== sources"
 cd /src
 [ -d shairport-sync ] || git clone --depth 1 -b 5.5.2 https://github.com/mikebrady/shairport-sync.git
-[ -d nqptp ] || git clone --depth 1 https://github.com/mikebrady/nqptp.git
+[ -d nqptp ] || git clone --depth 1 -b 1.2.8 https://github.com/mikebrady/nqptp.git
 
 echo "=== shairport-sync"
 cd /src/shairport-sync
