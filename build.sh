@@ -6,7 +6,7 @@ set -e
 echo "=== deps"
 apk add --no-cache build-base autoconf automake libtool pkgconf git xxd vim \
   libplist-dev ffmpeg-dev libconfig-dev soxr-dev openssl-dev \
-  alsa-lib-dev popt-dev zlib-dev libsodium-dev libgcrypt-dev patchelf
+  alsa-lib-dev popt-dev zlib-dev libsodium-dev libgcrypt-dev util-linux-dev patchelf
 
 # shairport's configure only *checks* for plistutil; Alpine has no such package.
 printf '#!/bin/sh\nexit 0\n' > /usr/local/bin/plistutil && chmod +x /usr/local/bin/plistutil
