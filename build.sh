@@ -42,7 +42,7 @@ autoreconf -fi >/dev/null
 ./configure --prefix=/out
 make -j"$(nproc)"
 
-echo "=== collect (flat layout: /data/airplay2)")
+echo "=== collect flat layout"
 rm -rf /out/bin /out/lib
 mkdir -p /out
 cp /src/shairport-sync/shairport-sync /out/
